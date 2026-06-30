@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d97706">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ملوك المزاج">
+<meta name="description" content="منيو مطبخ ملوك المزاج - سندوتشات، مكرونات، كبسات، طواجن، مشويات، حلويات">
+<title>مطبخ ملوك المزاج 👑</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 300: '#fcd34d',
+          400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309',
+          800: '#92400e', 900: '#78350f'
+        },
+        sand: {
+          50: '#fdfbf7', 100: '#f9f4eb', 200: '#f0e6d3', 300: '#e4d2b0',
+          400: '#d4b888', 500: '#c4a06a', 600: '#b08650', 700: '#946b40',
+          800: '#7a5838', 900: '#654a30'
+        },
+        earth: {
+          50: '#f9f6f3', 100: '#f0ebe4', 200: '#ddd4c7', 300: '#c5b5a1',
+          400: '#a8947a', 500: '#967b5e', 600: '#8a6d52', 700: '#735844',
+          800: '#5f4a3b', 900: '#4f3e33'
+        }
+      },
+      fontFamily: { amiri: ['Amiri','serif'], tajawal: ['Tajawal','sans-serif'] }
+    }
+  }
+}
+</script>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Alpine.js -->
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+<style>
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:'Tajawal','Segoe UI',sans-serif;overscroll-behavior-y:none;background:#f9f4eb}
+.hide-scrollbar::-webkit-scrollbar{display:none}
+.hide-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#f9f4eb}
+::-webkit-scrollbar-thumb{background:#d4b888;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#b08650}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-100px)}to{opacity:1;transform:translateX(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.animate-fade-in-up{animation:fadeInUp .6s ease-out forwards}
+.animate-slide-in-left{animation:slideInLeft .4s ease-out forwards}
+.float-animation{animation:float 3s ease-in-out infinite}
+.dish-card{transition:all .3s cubic-bezier(.4,0,.2,1)}
+.dish-card:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(0,0,0,.12)}
+.dish-card:hover .dish-image{transform:scale(1.08)}
+.dish-image{transition:transform .5s cubic-bezier(.4,0,.2,1)}
+.category-pill{transition:all .3s ease}
+.category-pill.active{background:linear-gradient(135deg,#d97706 0%,#b45309 100%);color:#fff;box-shadow:0 4px 15px rgba(217,119,6,.3)}
+.category-pill:hover:not(.active){background:#fef3c7;transform:translateY(-2px)}
+.hero-overlay{background:linear-gradient(135deg,rgba(60,40,20,.88) 0%,rgba(79,62,51,.75) 100%)}
+.pattern-bg{background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d97706' fill-opacity='.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.overlay{opacity:0;visibility:hidden;transition:all .3s ease;pointer-events:none}
+.overlay.active{opacity:1;visibility:visible;pointer-events:auto}
+.btn-primary{background:linear-gradient(135deg,#d97706 0%,#b45309 100%);transition:all .3s ease}
+.btn-primary:hover{background:linear-gradient(135deg,#b45309 0%,#92400e 100%);transform:translateY(-2px);box-shadow:0 8px 20px rgba(217,119,6,.3)}
+.btn-gold{background:linear-gradient(135deg,#fbbf24 0%,#d97706 100%);transition:all .3s ease}
+.btn-gold:hover{background:linear-gradient(135deg,#d97706 0%,#b45309 100%);transform:translateY(-2px);box-shadow:0 8px 20px rgba(217,119,6,.3)}
+.ripple{position:relative;overflow:hidden}
+.ripple::after{content:'';position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.3) 10%,transparent 10.01%);background-repeat:no-repeat;background-position:50%;transform:scale(10,10);opacity:0;transition:transform .5s,opacity .5s}
+.ripple:active::after{transform:scale(0,0);opacity:.3;transition:0s}
+.search-input:focus{box-shadow:0 0 0 3px rgba(217,119,6,.2)}
+.quantity-btn{transition:all .2s ease}
+.quantity-btn:hover{background-color:#d97706;color:#fff}
+.line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[x-cloak]{display:none!important}
+.size-select{background:#fff;border:2px solid #e4d2b0;border-radius:9999px;padding:0.35rem 0.75rem;font-size:0.8rem;font-weight:600;color:#4f3e33;outline:none;transition:all .2s}
+.size-select:focus{border-color:#d97706;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+</style>
+
+<!-- Service Worker -->
+<script>
+if('serviceWorker' in navigator){
+  const sw=`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))));`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'})));
+}
+</script>
+</head>
+
+<body class="font-tajawal bg-sand-50 text-earth-800" x-data="app()" x-init="initApp()" x-cloak>
+
+<!-- ===== HEADER ===== -->
+<header id="header" class="fixed top-0 right-0 left-0 z-50 bg-white/95 backdrop-blur-md shadow-sm transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 md:h-20">
+      <a href="#" class="flex items-center gap-2 md:gap-3 group" @click.prevent="window.scrollTo({top:0,behavior:'smooth'})">
+        <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-brand-500 to-brand-700 rounded-full flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow">
+          <span class="text-white text-xl md:text-2xl">👑</span>
+        </div>
+        <div>
+          <h1 class="font-amiri text-lg md:text-2xl font-bold text-brand-800 leading-none">ملوك المزاج</h1>
+          <span class="text-[10px] md:text-xs text-earth-500 font-medium tracking-wider">مطبخ</span>
+        </div>
+      </a>
+      <div class="relative hidden md:block flex-1 max-w-md mx-6">
+        <input type="text" x-model="searchQuery"  placeholder="ابحث عن صنف..." 
+          class="search-input w-full pr-10 pl-4 py-2.5 rounded-full bg-sand-100 border-2 border-transparent focus:border-brand-300 outline-none text-sm transition-all">
+        <i class="fas fa-search absolute right-4 top-1/2 -translate-y-1/2 text-earth-400"></i>
+      </div>
+      <div class="flex items-center gap-2 md:gap-3">
+        <button @click="openCart()" class="relative p-2.5 rounded-full bg-brand-50 hover:bg-brand-100 transition-colors group">
+          <i class="fas fa-shopping-basket text-brand-700 text-lg md:text-xl group-hover:scale-110 transition-transform"></i>
+          <span x-show="cartTotalItems > 0" x-text="cartTotalItems" 
+            class="absolute -top-1 -left-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center"></span>
+        </button>
+        <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden p-2 text-earth-700">
+          <i class="fas fa-bars text-2xl"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div x-show="mobileMenuOpen" x-transition class="md:hidden bg-white border-t border-sand-200" @click.away="mobileMenuOpen = false">
+    <div class="px-4 py-4 space-y-3">
+      <input type="text" x-model="searchQuery"  placeholder="ابحث عن صنف..." 
+        class="w-full pr-10 pl-4 py-3 rounded-xl bg-sand-100 border-2 border-transparent focus:border-brand-300 outline-none text-sm">
+    </div>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="relative min-h-[70vh] md:min-h-[80vh] flex items-center justify-center overflow-hidden mt-16 md:mt-20">
+  <div class="absolute inset-0">
+    <div class="w-full h-full bg-gradient-to-br from-brand-700 via-brand-800 to-earth-900"></div>
+    <div class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20" style="background-image:url('الشعار.jpg')"></div>
+    <div class="hero-overlay absolute inset-0"></div>
+  </div>
+  <div class="absolute top-20 left-10 w-24 h-24 md:w-32 md:h-32 border-2 border-brand-400/20 rounded-full float-animation"></div>
+  <div class="absolute bottom-20 right-10 w-32 h-32 md:w-48 md:h-48 border-2 border-brand-400/10 rounded-full float-animation" style="animation-delay:1s"></div>
+  <div class="relative z-10 text-center px-4 max-w-3xl mx-auto">
+    <div class="animate-fade-in-up">
+      <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-5 py-2 rounded-full mb-6 border border-white/20">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        <span class="text-brand-200 text-sm font-medium">مفتوح الآن - نستقبل طلباتكم</span>
+      </div>
+      <h2 class="font-amiri text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-4 leading-tight">
+        أشهى المأكولات<br><span class="text-brand-300">بملوك المزاج</span>
+      </h2>
+      <p class="text-sand-200 text-base md:text-xl mb-8 max-w-xl mx-auto leading-relaxed">
+        سندوتشات، مكرونات، كبسات، طواجن، مشويات، وحلويات<br>بجودة تليق بملوك المزاج 👑
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <a href="#menu" class="btn-gold text-white px-8 md:px-10 py-3.5 md:py-4 rounded-full font-bold text-base md:text-lg flex items-center gap-3 ripple shadow-lg">
+          <i class="fas fa-utensils"></i><span>تصفح المنيو</span>
+        </a>
+        <button @click="openWhatsAppDirect()" class="bg-white/10 backdrop-blur-sm text-white px-8 md:px-10 py-3.5 md:py-4 rounded-full font-bold text-base md:text-lg flex items-center gap-3 border-2 border-white/30 hover:bg-white/20 transition-all">
+          <i class="fab fa-whatsapp text-green-400 text-xl"></i><span>اطلب عبر واتساب</span>
+        </button>
+      </div>
+    </div>
+    <div class="mt-10 md:mt-16 grid grid-cols-3 gap-4 md:gap-8 max-w-lg mx-auto">
+      <div class="text-center"><div class="text-2xl md:text-4xl font-bold text-brand-300" x-text="products.length+'+'">40+</div><div class="text-sand-300 text-xs md:text-sm mt-1">صنف متنوع</div></div>
+      <div class="text-center border-x border-white/20"><div class="text-2xl md:text-4xl font-bold text-brand-300">⚡</div><div class="text-sand-300 text-xs md:text-sm mt-1">توصيل سريع</div></div>
+      <div class="text-center"><div class="text-2xl md:text-4xl font-bold text-brand-300">👑</div><div class="text-sand-300 text-xs md:text-sm mt-1">جودة ملوكية</div></div>
+    </div>
+  </div>
+  <div class="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce">
+    <a href="#menu" class="text-white/60 hover:text-white transition-colors"><i class="fas fa-chevron-down text-2xl"></i></a>
+  </div>
+</section>
+
+<!-- ===== MENU ===== -->
+<section id="menu" class="py-16 md:py-20 pattern-bg">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10 md:mb-12">
+      <div class="flex items-center justify-center gap-3 mb-4">
+        <div class="w-10 md:w-12 h-1 bg-brand-500 rounded-full"></div>
+        <span class="text-brand-600 font-bold text-sm tracking-wider">منيو المطعم</span>
+        <div class="w-10 md:w-12 h-1 bg-brand-500 rounded-full"></div>
+      </div>
+      <h2 class="font-amiri text-3xl md:text-5xl font-bold text-brand-900 mb-3">أطباقنا الشهية</h2>
+      <p class="text-earth-500 text-base md:text-lg max-w-2xl mx-auto">تشكيلة واسعة من الأكلات المحضرة بأجود المكونات وبحب</p>
+    </div>
+    
+    <div class="flex overflow-x-auto pb-4 mb-8 md:mb-10 gap-2 md:gap-3 hide-scrollbar justify-start md:justify-center">
+      <button @click="activeCategory = 'all'" 
+        :class="activeCategory === 'all' ? 'active' : 'bg-white text-earth-700 border-2 border-sand-200'"
+        class="category-pill whitespace-nowrap px-5 md:px-6 py-2.5 md:py-3 rounded-xl font-bold text-sm">جميع الأقسام</button>
+      <template x-for="cat in categories" :key="cat.id">
+        <button @click="activeCategory = cat.id" 
+          :class="activeCategory === cat.id ? 'active' : 'bg-white text-earth-700 border-2 border-sand-200'"
+          class="category-pill whitespace-nowrap px-5 md:px-6 py-2.5 md:py-3 rounded-xl font-bold text-sm"
+          x-text="cat.name"></button>
+      </template>
+    </div>
+    
+    <div x-show="loading" class="flex justify-center py-20">
+      <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin"></div>
+    </div>
+    
+    <div x-show="!loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+      <template x-for="product in filteredProducts" :key="product.id">
+        <div class="dish-card bg-white rounded-2xl overflow-hidden shadow-lg border border-sand-100 animate-fade-in-up flex flex-col">
+          <div class="relative overflow-hidden h-44 md:h-48 flex-shrink-0">
+            <img :src="product.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80'" 
+                 :alt="product.name" class="dish-image w-full h-full object-cover" loading="lazy">
+            <div class="absolute top-3 right-3">
+              <span class="bg-brand-500/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full shadow" x-text="getCategoryName(product.category_id)"></span>
+            </div>
+          </div>
+          <div class="p-4 md:p-5 flex flex-col flex-1">
+            <h3 class="font-bold text-base md:text-lg text-brand-900 mb-1.5" x-text="product.name"></h3>
+            <p x-show="product.description" class="text-earth-500 text-xs md:text-sm leading-relaxed mb-3 line-clamp-2" x-text="product.description"></p>
+            
+            <!-- قائمة الأحجام -->
+            <template x-if="product.sizes && product.sizes.length">
+              <div class="mb-3">
+                <select x-model="selectedSizes[product.id]" 
+                  class="size-select w-full cursor-pointer"
+                  @change="$event.stopPropagation()">
+                  <template x-for="(sz, idx) in product.sizes" :key="idx">
+                    <option :value="idx" x-text="sz.size + ' — ' + sz.price + ' ج.م'"></option>
+                  </template>
+                </select>
+              </div>
+            </template>
+            
+            <div class="mt-auto flex items-center justify-between pt-2">
+              <div>
+                <span class="text-xl md:text-2xl font-bold text-brand-600" x-text="formatPrice(getProductPrice(product))"></span>
+                <span class="text-brand-600 text-sm font-bold"> ج.م</span>
+              </div>
+              <template x-if="getCartQty(product) === 0">
+                <button @click="addToCart(product)" class="btn-primary text-white px-4 md:px-5 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-bold flex items-center gap-2 ripple hover:scale-105 transition-transform">
+                  <i class="fas fa-plus"></i><span>أضف</span>
+                </button>
+              </template>
+              <template x-if="getCartQty(product) > 0">
+                <div class="flex items-center gap-2 bg-brand-50 rounded-full px-1.5 py-1">
+                  <button @click="decrementCart(product)" class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-white text-brand-600 shadow-sm flex items-center justify-center text-sm font-bold hover:bg-brand-100 transition">−</button>
+                  <span class="text-brand-800 font-bold text-sm w-5 text-center" x-text="getCartQty(product)"></span>
+                  <button @click="addToCart(product)" class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-brand-600 text-white flex items-center justify-center text-sm font-bold hover:bg-brand-700 transition">+</button>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+    
+    <div x-show="!loading && filteredProducts.length === 0" class="text-center py-16 md:py-20">
+      <div class="text-5xl md:text-6xl mb-4">🔍</div>
+      <h3 class="text-xl md:text-2xl font-bold text-earth-700 mb-2">لا توجد نتائج</h3>
+      <p class="text-earth-500">جرب البحث بكلمات مختلفة أو تصفح جميع الأقسام</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CART DRAWER ===== -->
+<div x-show="cartOpen" x-transition.opacity class="fixed inset-0 z-50">
+  <div class="overlay active fixed inset-0 bg-black/50 backdrop-blur-sm" @click="closeCart()"></div>
+  <div class="fixed top-0 right-0 h-full w-full sm:w-[400px] max-w-full bg-white z-50 shadow-2xl flex flex-col transform transition-transform duration-300"
+       :class="cartOpen ? 'translate-x-0' : 'translate-x-full'" style="visibility:visible">
+    <div class="p-5 md:p-6 border-b border-sand-200 flex items-center justify-between bg-brand-50">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-700 rounded-full flex items-center justify-center">
+          <i class="fas fa-shopping-basket text-white"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-brand-900 text-lg">سلة الطلبات</h3>
+          <span class="text-sm text-earth-500"><span x-text="cartTotalItems"></span> أصناف</span>
+        </div>
+      </div>
+      <button @click="closeCart()" class="w-10 h-10 rounded-full bg-white hover:bg-sand-100 flex items-center justify-center transition-colors shadow-sm">
+        <i class="fas fa-times text-earth-600"></i>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 md:p-6 space-y-3">
+      <template x-if="cart.length === 0">
+        <div class="text-center py-12">
+          <div class="w-24 h-24 bg-sand-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fas fa-shopping-basket text-sand-300 text-4xl"></i>
+          </div>
+          <h4 class="text-earth-600 font-bold mb-2">السلة فارغة</h4>
+          <p class="text-earth-400 text-sm">أضف بعض الأصناف اللذيذة!</p>
+        </div>
+      </template>
+      <template x-for="item in cart" :key="item.cartKey">
+        <div class="flex gap-3 md:gap-4 bg-sand-50 p-3 md:p-4 rounded-xl animate-slide-in-left">
+          <div class="w-16 h-16 md:w-20 md:h-20 rounded-lg bg-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center text-xl">
+            <img :src="item.image_url || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&q=80'" :alt="item.name" class="w-full h-full object-cover">
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-brand-900 text-sm mb-0.5 truncate">
+              <span x-text="item.name"></span>
+              <span x-show="item.size" class="text-earth-500 font-normal text-xs" x-text="' (' + item.size + ')'" dir="rtl"></span>
+            </h4>
+            <p class="text-brand-600 font-bold text-sm"><span x-text="formatPrice(item.price * item.qty)"></span> ج.م</p>
+            <div class="flex items-center gap-2 mt-2">
+              <button @click="decrementCartByKey(item.cartKey)" class="quantity-btn w-7 h-7 rounded-full bg-white border border-sand-200 flex items-center justify-center text-sm"><i class="fas fa-minus text-xs"></i></button>
+              <span class="font-bold text-earth-700 w-5 text-center text-sm" x-text="item.qty"></span>
+              <button @click="addToCartByKey(item.cartKey)" class="quantity-btn w-7 h-7 rounded-full bg-white border border-sand-200 flex items-center justify-center text-sm"><i class="fas fa-plus text-xs"></i></button>
+            </div>
+          </div>
+          <button @click="removeFromCart(item.cartKey)" class="text-red-400 hover:text-red-600 transition-colors self-start p-1"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </template>
+    </div>
+    <div x-show="cart.length > 0" x-transition class="border-t border-sand-200 p-5 md:p-6 bg-sand-50">
+      <div class="space-y-2 mb-4">
+        <div class="flex justify-between text-earth-600 text-sm"><span>المجموع</span><span class="font-bold"><span x-text="formatPrice(cartSubtotal)"></span> ج.م</span></div>
+        <div class="border-t border-sand-200 pt-2 flex justify-between text-lg font-bold text-brand-900"><span>الإجمالي</span><span><span x-text="formatPrice(cartSubtotal)"></span> ج.م</span></div>
+      </div>
+      <button @click="openWhatsApp()" class="w-full btn-gold text-white py-3.5 md:py-4 rounded-xl font-bold text-base md:text-lg flex items-center justify-center gap-3 ripple shadow-lg">
+        <i class="fab fa-whatsapp text-xl"></i><span>إرسال الطلب عبر واتساب</span>
+      </button>
+      <p class="text-center text-xs text-earth-400 mt-2">سيتم إرسال تفاصيل طلبك كاملة عبر واتساب</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer id="contact" class="bg-earth-900 text-white pt-16 md:pt-20 pb-6 md:pb-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid md:grid-cols-3 gap-8 md:gap-12 mb-12 md:mb-16">
+      <div>
+        <div class="flex items-center gap-3 mb-4 md:mb-6">
+          <div class="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-brand-500 to-brand-700 rounded-full flex items-center justify-center">
+            <span class="text-white text-lg md:text-xl">👑</span>
+          </div>
+          <div>
+            <h3 class="font-amiri text-xl md:text-2xl font-bold">ملوك المزاج</h3>
+            <span class="text-earth-400 text-xs md:text-sm">مطبخ</span>
+          </div>
+        </div>
+        <p class="text-earth-300 leading-relaxed mb-4 md:mb-6 text-sm md:text-base">أشهى المأكولات بجودة ملوكية. سندوتشات، مكرونات، كبسات، طواجن، مشويات، وحلويات.</p>
+        <div class="flex gap-3">
+          <button @click="openWhatsAppDirect()" class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center hover:bg-green-500 transition-colors">
+            <i class="fab fa-whatsapp text-white"></i>
+          </button>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-bold text-lg mb-4 md:mb-6 flex items-center gap-2"><i class="fas fa-clock text-brand-400"></i>ساعات العمل</h4>
+        <div class="space-y-3">
+          <div class="flex justify-between items-center py-2 border-b border-earth-700 text-sm md:text-base">
+            <span class="text-earth-300">يومياً</span><span class="text-brand-400 font-bold">12:00 ظ - 12:00 ص</span>
+          </div>
+          <div class="flex items-center gap-2 mt-3 text-green-400"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span><span class="text-sm">مفتوح الآن</span></div>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-bold text-lg mb-4 md:mb-6 flex items-center gap-2"><i class="fas fa-phone text-brand-400"></i>تواصل معنا</h4>
+        <div class="space-y-3 text-sm md:text-base">
+          <div class="flex items-center gap-3"><i class="fas fa-phone text-brand-400"></i><span class="text-earth-300" dir="ltr">0100 387 2108</span></div>
+          <div class="flex items-center gap-3"><i class="fas fa-phone text-brand-400"></i><span class="text-earth-300" dir="ltr">035 534 641</span></div>
+          <div class="flex items-center gap-3"><i class="fab fa-whatsapp text-brand-400"></i><span class="text-earth-300" dir="ltr">0100 387 2108</span></div>
+        </div>
+        <button @click="openWhatsAppDirect()" class="inline-flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white px-5 md:px-6 py-2.5 md:py-3 rounded-full mt-4 transition-colors text-sm md:text-base font-bold">
+          <i class="fab fa-whatsapp"></i><span>اطلب الآن عبر واتساب</span>
+        </button>
+      </div>
+    </div>
+    <div class="border-t border-earth-700 pt-6 md:pt-8 text-center">
+      <p class="text-earth-400 text-xs md:text-sm">© 2025 مطبخ ملوك المزاج. جميع الحقوق محفوظة. | صنع بـ ❤️ في مصر</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== TOAST ===== -->
+<div x-show="toast.show" x-transition.opacity class="fixed bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 bg-brand-800 text-white px-5 md:px-6 py-3 md:py-4 rounded-xl shadow-2xl flex items-center gap-3 z-50">
+  <i class="fas fa-check-circle text-brand-300 text-lg md:text-xl"></i>
+  <span class="font-medium text-sm md:text-base" x-text="toast.message"></span>
+</div>
+
+<!-- ===== APP LOGIC ===== -->
+<script>
+function app() {
+  return {
+    loading: true,
+    categories: [],
+    products: [],
+    activeCategory: 'all',
+    searchQuery: '',
+    selectedSizes: {},
+    cart: [],
+    cartOpen: false,
+    mobileMenuOpen: false,
+    toast: { show: false, message: '' },
+    toastTimer: null,
+    
+    initApp() {
+      this.loadCart();
+      this.loadData();
+    },
+    
+    loadData() {
+      this.categories = [
+        {id: 1, name: "السندوتشات", sort_order: 1},
+        {id: 2, name: "المكرونات", sort_order: 2},
+        {id: 3, name: "الكبسات والمحاشي", sort_order: 3},
+        {id: 4, name: "الطواجن", sort_order: 4},
+        {id: 5, name: "المشويات والمعجنات", sort_order: 5},
+        {id: 6, name: "الشوربة والسلطات", sort_order: 6}
+      ];
+      
+      this.products = [
+        // السندوتشات
+        {id: 1, name: "سجق", sizes: [{size:"صغير",price:25},{size:"كبير",price:50}], weight: null, description: "سندوتش سجق مصري أصيل بالتوابل الخاصة", category_id: 1, image_url: "sogga.jpg"},
+        {id: 2, name: "كفتة", sizes: [{size:"صغير",price:50},{size:"كبير",price:70}], weight: null, description: "سندوتش كفتة مشوية على الفحم", category_id: 1, image_url: "كفته.jpg"},
+        {id: 3, name: "شيش طاووق", price: 50, weight: null, description: "قطع دجاج متبلة ومشوية", category_id: 1, image_url: "دجاجقطع.jpg"},
+        {id: 4, name: "بانية مشوي", sizes: [{size:"صغير",price:25},{size:"كبير",price:70}], weight: null, description: "صدور دجاج بانيه مشوية", category_id: 1, image_url: "بانيه.jpg"},
+        {id: 5, name: "كبدة", price: 30, weight: null, description: "سندوتش كبدة إسكندراني", category_id: 1, image_url: "كبدة.jpg"},
+        {id: 6, name: "بطاطس", price: 30, weight: null, description: "بطاطس مقلية مقرمشة", category_id: 1, image_url: "بطاطس.jpg"},
+        {id: 8, name: "جمبري كرسبي", price: 80, weight: null, description: "جمبري مقلي بقشرة كرسبي", category_id: 1, image_url: "جمبري.jpg"},
+        // المكرونات
+        {id: 9, name: "مكرونة بشاميل", sizes: [{size:"وسط",price:65},{size:"كبير",price:120}], weight: null, description: "مكرونة بالبشاميل واللحمة المفرومة", category_id: 2, image_url: "بشاميل.jpg"},
+        {id: 10, name: "نجرسكو", sizes: [{size:"وسط",price:65},{size:"كبير",price:120}], weight: null, description: "مكرونة بالصوص الأبيض والدجاج والمشروم", category_id: 2, image_url: "نرجسكو.jpg"},
+        {id: 11, name: "مكرونة مشكل لحوم", sizes: [{size:"وسط",price:100},{size:"كبير",price:200}], weight: null, description: "مكرونة مشكل لحوم بالتوابل المصرية الفاخرة", category_id: 2, image_url: "مكرونهكبده.jpg"},
+        {id: 12, name: "مكرونة سجق", price: 65, weight: null, description: "مكرونة بالسجق المصري", category_id: 2, image_url: "makrousogaf.jpg"},
+        {id: 13, name: "مكرونة لحمة مفرومة", sizes: [{size:"وسط",price:60},{size:"كبير",price:120}], weight: null, description: "مكرونة باللحمة المفرومة وصلصة الطماطم", category_id: 2, image_url: "makrousogaf.jpg"},
+        {id: 14, name: "مكرونة مبكبكة لحم", price: 150, weight: null, description: "مكرونة مبكبكة باللحمة المفرومة", category_id: 2, image_url: "mabakbak.jpg"},
+        {id: 15, name: "مكرونة مبكبكة فراخ", price: 100, weight: null, description: "مكرونة مبكبكة بصدور الدجاج", category_id: 2, image_url: "mabakabdadg.jpg"},
+        {id: 16, name: "مكرونة مشكل جبن", price: 50, weight: null, description: "مكرونة بأنواع مختلفة من الجبن", category_id: 2, image_url: "balgbna.jpg"},
+        {id: 17, name: "مكرونة وايت صوص فراخ", sizes: [{size:"وسط",price:65},{size:"كبير",price:120}], weight: null, description: "مكرونة بالصوص الأبيض وقطع الدجاج", category_id: 2, image_url: "any.jpg"},
+        {id: 18, name: "مكرونة وايت صوص جمبري", sizes: [{size:"وسط",price:100},{size:"كبير",price:200}], weight: null, description: "مكرونة بالصوص الأبيض والجمبري", category_id: 2, image_url: "MAKARONAAS.JPG"},
+        {id: 78, name: "مكرونة ملوك المزاج", sizes: [{size:"وسط",price:65},{size:"كبير",price:120}], weight: null, description: "مكرونة بسجق فراخ +رومي مدخن", category_id: 2, image_url: "MAKARONAAS.JPG"},
+        // الكبسات والمحاشي
+        {id: 19, name: "كبسة لحم", price: 150, weight: null, description: "كبسة أرز باللحمة والبهارات العربية", category_id: 3, image_url: "KABSA.JPG"},
+        {id: 20, name: "كبسة فراخ", price: 120, weight: null, description: "كبسة أرز بالدجاج والبهارات", category_id: 3, image_url: "KABSADAGAD.JPG"},
+        {id: 80, name: "كبسة بالكفتة", price: 150, weight: null, description: "كبسة مع بالكفتة بالارز البسمتي", category_id: 3, image_url: "KABSADAGAD.JPG"},
+        {id: 21, name: "ك محشي كرنب", price: 100, weight: null, description: "كرنب محشي بالأرز واللحمة", category_id: 3, image_url: "KRNAB.JPG"},
+        {id: 22, name: "ك محشي ورق عنب", price: 110, weight: null, description: "ورق عنب محشي بالأرز واللحمة", category_id: 3, image_url: "WARGENA.JPG"},
+        {id: 23, name: "ك محشي كوسة", price: 100, weight: null, description: "كوسة محشية بالأرز واللحمة", category_id: 3, image_url: "KOSA.JPG"},
+        {id: 24, name: "ك محشي باذنجان", price: 100, weight: null, description: "باذنجان محشي بالأرز واللحمة", category_id: 3, image_url: "BATENGAN.JPG"},
+        {id: 25, name: "ك محشي فلفل", price: 100, weight: null, description: "فلفل رومي محشي بالأرز واللحمة", category_id: 3, image_url: "falfa.jpg"},
+        {id: 79, name: "ك محشي ممبار", price: 300, weight: null, description: "كيلو ممبار محشي بالرز", category_id: 3, image_url: "falfa.jpg"},
+        // الطواجن
+        {id: 26, name: "طاجن أرز معمر سادة", sizes: [{size:"صغير",price:50},{size:"وسط",price:100},{size:"كبير",price:200}], weight: null, description: "أرز معمر سادة بالسمن البلدي", category_id: 4, image_url: "rozma.jpg"},
+        {id: 27, name: "طاجن أرز معمر باللحمة", sizes: [{size:"صغير",price:150},{size:"وسط",price:200},{size:"كبير",price:350}], weight: null, description: "أرز معمر باللحمة", category_id: 4, image_url: "rozlahma.jpg"},
+        {id: 32, name: "طاجن بامية باللحمة", sizes: [{size:"وسط (5 أفراد)",price:300},{size:"كبير",price:450}], weight: null, description: "بامية باللحمة", category_id: 4, image_url: "bamay.jpg"},
+        {id: 34, name: "طاجن سجق بالبطاطس", price: 250, weight: null, description: "سجق مصري مع البطاطس في الطاجن", category_id: 4, image_url: "sadggg.jpg"},
+        {id: 35, name: "طاجن ورق عنب بالكوارع", price: 450, weight: null, description: "ورق عنب بالكوارع في الطاجن", category_id: 4, image_url: "asdad.jpg"},
+        {id: 36, name: "ورقة لحمة بالبصل", price: 120, weight: null, description: "ورقة لحمة بالبصل - فرد", category_id: 4, image_url: "lahma.jpg"},
+        {id: 37, name: "ورقة لحمة بالخضار", price: 300, weight: null, description: "ورقة لحمة بالخضار - 4 أفراد", category_id: 4, image_url: "kadardagen.jpg"},
+        // المشويات والمعجنات
+        {id: 39, name: "فرخة مشوية", price: 300, weight: null, description: "فرخة كاملة مشوية على الفحم", category_id: 5, image_url: "dagag.jpg"},
+        {id: 40, name: "ك كفتة مشوية", price: 350, weight: null, description: "كيلو كفتة مشوية على الفحم", category_id: 5, image_url: "kftaa.jpg"},
+        {id: 41, name: "ك سجق مشوي", price: 300, weight: null, description: "كيلو سجق مشوي على الفحم", category_id: 5, image_url: "kftaa.jpg"},
+        {id: 42, name: "ك بانية مشوي", price: 300, weight: null, description: "كيلو بانية مشوي", category_id: 5, image_url: "baneeya.jpg"},
+        {id: 48, name: "كراسون رومي مشكل جبن", price: 40, weight: null, description: "كراسون بالجبن الرومي", category_id: 5, image_url: "karwswnromay.jpg"},
+        {id: 49, name: "كراسون رومي مدخن", price: 45, weight: null, description: "كراسون بالرومي المدخن", category_id: 5, image_url: "karwswnromay.jpg"},
+        {id: 50, name: "كراسون ميكس جبن", price: 45, weight: null, description: "كراسون بميكس الجبن", category_id: 5, image_url: "karwswnromay.jpg"},
+        {id: 70, name: "فرخة محشية", price: 350, weight: null, description: "فرخة محشية فريك او ارز +كبدة وقوانص", category_id: 5, image_url: "mahsheay.jpg"},
+        {id: 71, name: "جوز حمام محشي", price: 350, weight: null, description: "جوز حمام محشي فريك او أرز", category_id: 5, image_url: "hamam.jpg"},
+        // الشوربة والسلطات
+        {id: 51, name: "شوربة كوارع", price: 70, weight: null, description: "شوربة كوارع بالخل والثوم", category_id: 6, image_url: "shorbakawar3.png"},
+        {id: 52, name: "شوربة كريمة فراخ", price: 60, weight: null, description: "شوربة كريمة بالدجاج والمشروم", category_id: 6, image_url: "kramaa.png"},
+        {id: 53, name: "شوربة لسان عصفور", price: 25, weight: null, description: "شوربة لسان عصفور بالدجاج", category_id: 6, image_url: "lsanasfor.png"},
+        {id: 54, name: "شوربة حمام", price: 50, weight: null, description: "شوربة حمام بلدي", category_id: 6, image_url: "{1B60273E-BADB-425C-8BD8-235025AAE9F6}.png"},
+        {id: 55, name: "شوربة خضار", price: 25, weight: null, description: "شوربة خضار مشكلة", category_id: 6, image_url: "{09FE7AB2-A54D-4C94-A336-86EDBA0A0267}.png"},
+        {id: 56, name: "شوربة سي فود", price: 100, weight: null, description: "شوربة ثمار البحر", category_id: 6, image_url: "{90994E36-5AC8-4F40-8889-F46C7563E8F5}.png"},
+        {id: 57, name: "شوربة عدس", price: 25, weight: null, description: "شوربة عدس بالكمون", category_id: 6, image_url: "{F0DECBDA-F8C0-4143-AFF9-CBA376AC5A20}.png"},
+        {id: 58, name: "ملوخية", price: 30, weight: null, description: "ملوخية بورقة بالثوم", category_id: 6, image_url: "{BF542DEE-8C01-4768-B8DE-21AC732C468E}.png"},
+        {id: 59, name: "سلطة خضراء", price: 10, weight: null, description: "سلطة خضراء طازجة", category_id: 6, image_url: "{99BB6EE9-8E78-4A07-9C13-002FEA86AFD1}.png"},
+        {id: 60, name: "سلطة طحينة", price: 15, weight: null, description: "سلطة طحينة بالثوم", category_id: 6, image_url: "{317B2FBB-61CE-4C54-979F-41D674E2A99A}.png"},
+        {id: 61, name: "سلطة زبادي", price: 20, weight: null, description: "سلطة زبادي بالخيار والنعناع", category_id: 6, image_url: "{1FB6BE5F-C659-4D12-87C9-43D4D9682814}.png"},
+        {id: 62, name: "سلطة كول سلو", price: 25, weight: null, description: "سلطة كول سلو بالمايونيز", category_id: 6, image_url: "{5989580F-6289-413D-955E-DCEA3F56B301}.png"},
+        {id: 63, name: "سلطة دقوس", price: 25, weight: null, description: "سلطة دقوس حارة", category_id: 6, image_url: "{2C0DC359-E99F-49C1-92E6-1E36A9D07C70}.png"},
+        {id: 64, name: "سلطة تومية", price: 15, weight: null, description: "سلطة تومية بالثوم", category_id: 6, image_url: "{572E58C0-59A4-4D8D-B90A-CE92E2AF5763}.png"}
+      ];
+      
+      this.loading = false;
+    },
+    
+    getCategoryName(catId) {
+      const cat = this.categories.find(c => c.id === catId);
+      return cat ? cat.name : '';
+    },
+    
+    getProductsByCategory(catId) {
+      return this.products.filter(p => p.category_id === catId);
+    },
+    
+    get filteredProducts() {
+      let filtered = this.products;
+      if (this.activeCategory !== 'all') {
+        filtered = filtered.filter(p => p.category_id === this.activeCategory);
+      }
+      if (this.searchQuery.trim()) {
+        const q = this.searchQuery.trim().toLowerCase();
+        filtered = filtered.filter(p => 
+          p.name.toLowerCase().includes(q) || 
+          (p.description && p.description.toLowerCase().includes(q))
+        );
+      }
+      return filtered;
+    },
+    
+    formatPrice(price) {
+      return Number(price).toLocaleString('ar-EG');
+    },
+    
+    // Sizes helpers
+    getProductPrice(product) {
+      if (product.sizes && product.sizes.length) {
+        const idx = this.selectedSizes[product.id] || 0;
+        return product.sizes[idx].price;
+      }
+      return product.price;
+    },
+    getProductSizeName(product) {
+      if (product.sizes && product.sizes.length) {
+        const idx = this.selectedSizes[product.id] || 0;
+        return product.sizes[idx].size;
+      }
+      return '';
+    },
+    getCartKey(product) {
+      if (product.sizes && product.sizes.length) {
+        const idx = this.selectedSizes[product.id] || 0;
+        return product.id + '_' + idx;
+      }
+      return String(product.id);
+    },
+    
+    // Cart
+    loadCart() {
+      try {
+        const saved = localStorage.getItem('ma_cart_v2');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          this.cart = parsed.cart || [];
+          this.selectedSizes = parsed.selectedSizes || {};
+        }
+      } catch(e) {}
+    },
+    saveCart() {
+      localStorage.setItem('ma_cart_v2', JSON.stringify({
+        cart: this.cart,
+        selectedSizes: this.selectedSizes
+      }));
+    },
+    getCartQty(product) {
+      const key = this.getCartKey(product);
+      const item = this.cart.find(i => i.cartKey === key);
+      return item ? item.qty : 0;
+    },
+    addToCart(product) {
+      const key = this.getCartKey(product);
+      const existing = this.cart.find(i => i.cartKey === key);
+      let itemName = product.name;
+      let sizeName = '';
+      if (existing) {
+        existing.qty++;
+        sizeName = existing.size || '';
+      } else {
+        sizeName = this.getProductSizeName(product);
+        this.cart.push({ 
+          cartKey: key,
+          id: product.id, 
+          name: product.name, 
+          price: this.getProductPrice(product), 
+          qty: 1, 
+          image_url: product.image_url,
+          size: sizeName
+        });
+      }
+      this.saveCart();
+      const sizeText = sizeName ? ' (' + sizeName + ')' : '';
+      this.showToast(`تمت إضافة "${product.name}${sizeText}" للسلة`);
+    },
+    decrementCart(product) {
+      const key = this.getCartKey(product);
+      this.decrementCartByKey(key);
+    },
+    addToCartByKey(cartKey) {
+      const item = this.cart.find(i => i.cartKey === cartKey);
+      if (item) {
+        item.qty++;
+        this.saveCart();
+      }
+    },
+    decrementCartByKey(cartKey) {
+      const idx = this.cart.findIndex(i => i.cartKey === cartKey);
+      if (idx > -1) {
+        if (this.cart[idx].qty > 1) {
+          this.cart[idx].qty--;
+        } else {
+          this.cart.splice(idx, 1);
+        }
+        this.saveCart();
+      }
+    },
+    removeFromCart(cartKey) {
+      this.cart = this.cart.filter(i => i.cartKey !== cartKey);
+      this.saveCart();
+    },
+    get cartTotalItems() {
+      return this.cart.reduce((sum, i) => sum + i.qty, 0);
+    },
+    get cartSubtotal() {
+      return this.cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+    },
+    openCart() { this.cartOpen = true; document.body.style.overflow = 'hidden'; },
+    closeCart() { this.cartOpen = false; document.body.style.overflow = ''; },
+    
+    // WhatsApp
+    openWhatsApp() {
+      if (!this.cart.length) return;
+      const now = new Date();
+      const timeStr = now.toLocaleString('ar-EG', { hour12: true });
+      let msg = `*طلب جديد من ملوك المزاج* 👑\n\n⏰ ${timeStr}\n\n*الطلب:*\n`;
+      this.cart.forEach((item, idx) => {
+        const sizePart = item.size ? ` (${item.size})` : '';
+        msg += `${idx + 1}. ${item.name}${sizePart} × ${item.qty} = ${Number(item.price * item.qty).toLocaleString('ar-EG')} ج.م\n`;
+      });
+      msg += `\n*الإجمالي:* ${Number(this.cartSubtotal).toLocaleString('ar-EG')} ج.م\n\nشكراً لاختياركم مطبخ ملوك المزاج 👑`;
+      window.open(`https://wa.me/201003872108?text=${encodeURIComponent(msg)}`, '_blank');
+    },
+    openWhatsAppDirect() {
+      const msg = 'مرحباً مطبخ ملوك المزاج 👑\nأريد الاستفسار عن المنيو والطلبات';
+      window.open(`https://wa.me/201003872108?text=${encodeURIComponent(msg)}`, '_blank');
+    },
+    
+    // Toast
+    showToast(message) {
+      this.toast.message = message;
+      this.toast.show = true;
+      if (this.toastTimer) clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => { this.toast.show = false; }, 3000);
+    }
+  }
+}
+</script>
+
+</body>
+</html>
